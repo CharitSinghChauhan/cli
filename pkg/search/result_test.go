@@ -71,7 +71,7 @@ func TestCommitExportData(t *testing.T) {
 			name:   "exports requested fields",
 			fields: []string{"author", "commit", "committer", "sha"},
 			commit: Commit{
-				Author:    User{Login: "foo"},
+				Author:    User{Login: "foo", Type: "Bot"},
 				Committer: User{Login: "bar", ID: "123"},
 				Info: CommitInfo{
 					Author:    CommitUser{Date: authoredAt, Name: "Foo"},
@@ -80,7 +80,7 @@ func TestCommitExportData(t *testing.T) {
 				},
 				Sha: "8dd03144ffdc6c0d",
 			},
-			output: `{"author":{"id":"","is_bot":true,"login":"app/foo","type":"","url":""},"commit":{"author":{"date":"2021-02-27T11:30:00Z","email":"","name":"Foo"},"comment_count":0,"committer":{"date":"2021-02-28T12:30:00Z","email":"","name":"Bar"},"message":"test message","tree":{"sha":""}},"committer":{"id":"123","is_bot":false,"login":"bar","type":"","url":""},"sha":"8dd03144ffdc6c0d"}`,
+			output: `{"author":{"id":"","is_bot":true,"login":"app/foo","type":"Bot","url":""},"commit":{"author":{"date":"2021-02-27T11:30:00Z","email":"","name":"Foo"},"comment_count":0,"committer":{"date":"2021-02-28T12:30:00Z","email":"","name":"Bar"},"message":"test message","tree":{"sha":""}},"committer":{"id":"123","is_bot":false,"login":"bar","type":"","url":""},"sha":"8dd03144ffdc6c0d"}`,
 		},
 	}
 	for _, tt := range tests {
@@ -141,7 +141,7 @@ func TestIssueExportData(t *testing.T) {
 			name:   "exports requested fields",
 			fields: []string{"assignees", "body", "commentsCount", "labels", "isLocked", "repository", "title", "updatedAt"},
 			issue: Issue{
-				Assignees:     []User{{Login: "test", ID: "123"}, {Login: "foo"}},
+				Assignees:     []User{{Login: "test", ID: "123"}, {Login: "foo", Type: "Bot"}},
 				Body:          "body",
 				CommentsCount: 1,
 				Labels:        []Label{{Name: "label1"}, {Name: "label2"}},
@@ -150,7 +150,7 @@ func TestIssueExportData(t *testing.T) {
 				Title:         "title",
 				UpdatedAt:     updatedAt,
 			},
-			output: `{"assignees":[{"id":"123","is_bot":false,"login":"test","type":"","url":""},{"id":"","is_bot":true,"login":"app/foo","type":"","url":""}],"body":"body","commentsCount":1,"isLocked":true,"labels":[{"color":"","description":"","id":"","name":"label1"},{"color":"","description":"","id":"","name":"label2"}],"repository":{"name":"repo","nameWithOwner":"owner/repo"},"title":"title","updatedAt":"2021-02-28T12:30:00Z"}`,
+			output: `{"assignees":[{"id":"123","is_bot":false,"login":"test","type":"","url":""},{"id":"","is_bot":true,"login":"app/foo","type":"Bot","url":""}],"body":"body","commentsCount":1,"isLocked":true,"labels":[{"color":"","description":"","id":"","name":"label1"},{"color":"","description":"","id":"","name":"label2"}],"repository":{"name":"repo","nameWithOwner":"owner/repo"},"title":"title","updatedAt":"2021-02-28T12:30:00Z"}`,
 		},
 		{
 			name:   "state when issue",
