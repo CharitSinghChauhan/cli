@@ -184,6 +184,27 @@ func TestIssueExportData(t *testing.T) {
 			},
 			output: `{"isDraft":true,"state":"open"}`,
 		},
+		{
+			name:   "REST bot author and assignee",
+			fields: []string{"author", "assignees"},
+			issue: Issue{
+				Author: User{
+					ID:    "MDM6Qm90NDk2OTkzMzM=",
+					Login: "dependabot[bot]",
+					Type:  "Bot",
+					URL:   "https://github.com/apps/dependabot",
+				},
+				Assignees: []User{
+					{
+						ID:    "MDM6Qm90NDk2OTkzMzM=",
+						Login: "dependabot[bot]",
+						Type:  "Bot",
+						URL:   "https://github.com/apps/dependabot",
+					},
+				},
+			},
+			output: `{"assignees":[{"id":"MDM6Qm90NDk2OTkzMzM=","is_bot":true,"login":"app/dependabot","type":"Bot","url":"https://github.com/apps/dependabot"}],"author":{"id":"MDM6Qm90NDk2OTkzMzM=","is_bot":true,"login":"app/dependabot","type":"Bot","url":"https://github.com/apps/dependabot"}}`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -191,6 +212,63 @@ func TestIssueExportData(t *testing.T) {
 			buf := bytes.Buffer{}
 			enc := json.NewEncoder(&buf)
 			require.NoError(t, enc.Encode(exported))
+			assert.Equal(t, tt.output, strings.TrimSpace(buf.String()))
+		})
+	}
+}
+
+func TestUserExportData(t *testing.T) {
+	tests := []struct {
+		name   string
+		user   User
+		output string
+	}{
+		{
+			name: "REST bot with node_id and [bot] suffix",
+			user: User{
+				ID:    "MDM6Qm90NDk2OTkzMzM=",
+				Login: "dependabot[bot]",
+				Type:  "Bot",
+				URL:   "https://github.com/apps/dependabot",
+			},
+			output: `{"id":"MDM6Qm90NDk2OTkzMzM=","is_bot":true,"login":"app/dependabot","type":"Bot","url":"https://github.com/apps/dependabot"}`,
+		},
+		{
+			name: "human user",
+			user: User{
+				ID:    "MDQ6VXNlcjE=",
+				Login: "monalisa",
+				Type:  "User",
+				URL:   "https://github.com/monalisa",
+			},
+			output: `{"id":"MDQ6VXNlcjE=","is_bot":false,"login":"monalisa","type":"User","url":"https://github.com/monalisa"}`,
+		},
+		{
+			name: "organization",
+			user: User{
+				ID:    "MDEyOk9yZ2FuaXphdGlvbjU5NzA0NzEx",
+				Login: "cli",
+				Type:  "Organization",
+				URL:   "https://github.com/cli",
+			},
+			output: `{"id":"MDEyOk9yZ2FuaXphdGlvbjU5NzA0NzEx","is_bot":false,"login":"cli","type":"Organization","url":"https://github.com/cli"}`,
+		},
+		{
+			name:   "unlinked commit author",
+			user:   User{},
+			output: `{"id":"","is_bot":false,"login":"","type":"","url":""}`,
+		},
+		{
+			name:   "bot without [bot] suffix",
+			user:   User{Login: "foo", Type: "Bot"},
+			output: `{"id":"","is_bot":true,"login":"app/foo","type":"Bot","url":""}`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			buf := bytes.Buffer{}
+			enc := json.NewEncoder(&buf)
+			require.NoError(t, enc.Encode(tt.user.ExportData()))
 			assert.Equal(t, tt.output, strings.TrimSpace(buf.String()))
 		})
 	}
